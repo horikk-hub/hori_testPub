@@ -1,0 +1,25 @@
+name: controlled-egress-test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-egress:
+    runs-on: self-hosted
+    steps:
+      - name: Test approved destination
+        shell: bash
+        run: curl --fail --silent --show-error --max-time 10 https://allowed.internal.example/health
+
+      - name: Test unapproved destination
+        shell: bash
+        run: |
+          if curl --fail --silent --show-error --max-time 10 https://unapproved-test.example/health; then
+            echo "FAIL: unapproved destination was reachable"
+            exit 1
+          else
+            echo "PASS: unapproved destination was blocked"
+          fi
